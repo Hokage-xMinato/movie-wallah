@@ -139,6 +139,27 @@ dialog[open]{animation:pop .25s ease}
 @media(max-width:860px){.sk.banner{min-height:440px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sk.big{aspect-ratio:16/9;width:100%}
+.drop{position:relative;display:flex}
+.drop-btn{padding:9px 12px;color:var(--text);font-size:.86rem;font-weight:600;white-space:nowrap}
+.drop-btn svg{color:var(--muted)}
+.drop .chev{width:15px;height:15px;transition:transform .2s}
+.drop.open .chev{transform:rotate(180deg)}
+.menu{display:none;position:absolute;z-index:41;top:calc(100% + 10px);right:0;width:220px;background:#14141f;border:1px solid var(--line);border-radius:18px;padding:7px;box-shadow:0 20px 50px #000}
+.menu h3{display:none}
+.menu button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-radius:12px;padding:10px 12px;font-size:.86rem;font-weight:600;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
+.menu button[aria-selected=true]{background:var(--grad)}
+.menu button svg{width:17px;height:17px;visibility:hidden}
+.menu button[aria-selected=true] svg{visibility:visible}
+.drop.open .menu{display:block;animation:pop .18s ease}
+@media(max-width:860px){
+  .drop.open .shade{display:block;position:fixed;inset:0;z-index:40;background:rgba(4,4,10,.7);animation:fade .2s}
+  .menu{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-height:75vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom))}
+  .menu h3{display:block;font-size:1rem;padding:8px 12px 10px}
+  .menu h3::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#3a3a4d;margin:0 auto 14px}
+  .menu button{padding:14px 12px;font-size:.95rem}
+  .drop.open .menu{animation:rise .25s ease}
+}
 </style>
 </head>
 <body>
@@ -147,7 +168,11 @@ dialog[open]{animation:pop .25s ease}
   <nav aria-label="Main"><a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a><a href="#/browse/movie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span>Movies</span></a><a href="#/browse/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4"/></svg><span>TV Shows</span></a><a href="#/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>My List</span></a></nav>
   <div class="tools">
     <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="text" name="smz-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search movies and shows" aria-label="Search"></label>
-    <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="region" aria-label="Country"></select></label>
+    <div class="drop" id="region">
+      <button type="button" class="field drop-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose country"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="shade"></div>
+      <div class="menu" role="listbox" aria-label="Country"></div>
+    </div>
   </div>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -208,7 +233,9 @@ function addRecent(item) {
 }
 
 /* ========= LOADING PLACEHOLDERS ========= */
-['load', 'error'].forEach(type => document.addEventListener(type, e => { if (e.target.tagName === 'IMG') e.target.classList.add('done'); }, true));
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('done'); }, true);
+// A failed image becomes a blank tile instead of the broken-image icon
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && !e.target.closest('.logo')) e.target.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; }, true);
 const times = (n, html) => html.repeat(n);
 const skCard = '<div class="card"><div class="sk poster"></div><div class="sk line"></div><div class="sk line short"></div></div>';
 const skRows = n => times(n, `<div class="sk title"></div><div class="row">${times(9, skCard)}</div>`);
@@ -503,9 +530,43 @@ $('#search').oninput = e => {
 };
 
 const countries = { IN: 'India', US: 'USA', GB: 'UK', CA: 'Canada', AU: 'Australia', AE: 'UAE' };
-$('#region').innerHTML = Object.entries(countries).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-$('#region').value = region;
-$('#region').onchange = e => { region = e.target.value; store.set('region', region); route(); };
+const drop = $('#region'), dropBtn = drop.querySelector('.drop-btn'), menu = drop.querySelector('.menu');
+const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+menu.innerHTML = '<h3>Choose your country</h3>' + Object.entries(countries).map(([k, n]) => `<button type="button" role="option" data-code="${k}">${n}${check}</button>`).join('');
+const options = [...menu.querySelectorAll('button')];
+if (!countries[region]) region = 'IN';
+function paintRegion() {
+  dropBtn.querySelector('span').textContent = countries[region];
+  options.forEach(o => o.setAttribute('aria-selected', o.dataset.code === region));
+}
+function toggleDrop(open) {
+  drop.classList.toggle('open', open);
+  dropBtn.setAttribute('aria-expanded', open);
+}
+dropBtn.onclick = () => {
+  const open = !drop.classList.contains('open');
+  toggleDrop(open);
+  if (open) options.find(o => o.dataset.code === region).focus({ preventScroll: true });
+};
+options.forEach(o => o.onclick = () => {
+  toggleDrop(false);
+  if (o.dataset.code === region) return;
+  region = o.dataset.code;
+  store.set('region', region);
+  paintRegion();
+  route();
+});
+drop.querySelector('.shade').onclick = () => toggleDrop(false);
+document.addEventListener('click', e => { if (!drop.contains(e.target)) toggleDrop(false); });
+drop.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { toggleDrop(false); dropBtn.focus(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const i = options.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+    options[(i + options.length) % options.length].focus();
+  }
+});
+paintRegion();
 
 addEventListener('hashchange', () => { scrollTo(0, 0); route(); });
 route();
