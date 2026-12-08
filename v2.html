@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smarterz Movies</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070d;--card:#12121c;--line:rgba(255,255,255,.09);--a:#8b5cf6;--b:#ec4899;--grad:linear-gradient(135deg,#7c3aed,#db2777);--text:#f4f4f8;--muted:#9d9db2}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.55;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 480px at 8% -5%,rgba(124,58,237,.26),transparent 70%),radial-gradient(640px 460px at 100% 12%,rgba(219,39,119,.16),transparent 70%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.wrap{max-width:1440px;margin:auto;padding-inline:clamp(16px,3.5vw,44px)}
+header{position:sticky;top:0;z-index:20;background:rgba(7,7,13,.68);backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.18rem;letter-spacing:-.4px;white-space:nowrap}
+.logo i{width:36px;height:36px;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px rgba(168,60,220,.45)}
+.logo i svg{fill:#fff;stroke:#fff;width:16px;height:16px}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:brightness(1.35)}
+nav{display:flex;gap:4px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:99px;padding:4px}
+nav a{display:flex;align-items:center;gap:7px;padding:7px 15px;border-radius:99px;font-size:.85rem;font-weight:600;color:var(--muted);transition:.2s}
+nav a:hover{color:#fff}
+nav a.on{background:var(--grad);color:#fff}
+.tools{margin-left:auto;display:flex;gap:10px;min-width:0}
+.field{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:0 12px;color:var(--muted);min-width:0;transition:.2s}
+.field:focus-within{border-color:var(--a);box-shadow:0 0 0 4px rgba(139,92,246,.18)}
+input,select{background:none;border:0;outline:none;padding:9px 0;font-size:.86rem;color:var(--text);min-width:0}
+input{width:220px}
+select{cursor:pointer}
+option{background:var(--card)}
+main{min-height:70vh;padding-bottom:20px}
+h1{font-size:clamp(1.9rem,4.6vw,3.5rem);line-height:1.08;letter-spacing:-1.4px;font-weight:800;margin-bottom:12px}
+h2{font-size:1.18rem;letter-spacing:-.4px;font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:center;margin:34px 0 14px;gap:12px}
+.head>h2{display:flex;align-items:center;gap:10px}
+.head>h2::before{content:"";width:4px;height:20px;border-radius:4px;background:var(--grad)}
+.head select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.link{background:none;border:0;color:var(--muted);font-size:.8rem;font-weight:600}
+.link:hover{color:var(--b)}
+.row{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+.row>.card{flex:0 0 clamp(132px,14vw,188px);scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.card{position:relative;min-width:0}
+.card img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px;background:var(--card);display:block;border:1px solid var(--line);transition:.25s}
+.card:hover img,.card:hover .ph{transform:translateY(-5px);border-color:var(--a);box-shadow:0 14px 34px rgba(124,58,237,.34)}
+.ph{display:grid;place-items:center;color:var(--muted)}
+.card h4{font-size:.85rem;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{font-size:.73rem;color:var(--muted)}
+.x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,13,.75);backdrop-filter:blur(8px);display:grid;place-items:center}
+.x svg{width:15px;height:15px}
+.x:hover{background:var(--grad)}
+.hero{position:relative;min-height:min(64vh,540px);border-radius:28px;overflow:hidden;margin-top:22px;display:flex;align-items:flex-end;background:var(--card) center 20%/cover;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,7,13,.97),rgba(7,7,13,.4) 55%,transparent),linear-gradient(to right,rgba(7,7,13,.7),transparent 60%)}
+.hero>div{position:relative;z-index:1;padding:clamp(20px,4vw,48px);max-width:700px}
+.tag{display:inline-block;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.74rem;font-weight:600;margin-bottom:12px}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#cfcfe0;font-size:.93rem}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:11px 20px;font-weight:700;font-size:.86rem;transition:.2s}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.btn.red{background:var(--grad);border-color:transparent;box-shadow:0 8px 24px rgba(168,60,220,.38)}
+.btn.red:hover:not(:disabled){background:var(--grad);filter:brightness(1.12)}
+.btn:disabled{opacity:.35;cursor:default}
+.detail{display:flex;gap:34px;flex-wrap:wrap;margin-top:28px}
+.detail>img{width:min(270px,55vw);border-radius:24px;align-self:flex-start;border:1px solid var(--line);box-shadow:0 24px 60px rgba(124,58,237,.28)}
+.detail>div{flex:1;min-width:270px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.79rem;font-weight:500}
+.chip.on{background:var(--grad);border-color:transparent}
+.provider{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;font-size:.84rem;font-weight:600}
+.provider.on{border-color:var(--a);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.provider img{width:36px;height:36px;border-radius:10px}
+.provider small{display:block;color:var(--muted);font-size:.68rem;font-weight:500}
+.star{background:none;border:0;font-size:1.15rem;color:#fbbf24}
+.episode{display:flex;gap:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;width:100%;text-align:left;align-items:center;transition:.2s}
+.episode:hover,.episode.on{border-color:var(--a);background:rgba(139,92,246,.1)}
+.episode img,.episode .still{width:142px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--card);flex-shrink:0}
+.episode h4{font-size:.9rem}
+.episode p{font-size:.78rem;color:var(--muted)}
+dialog{margin:auto;width:min(960px,94vw);max-height:92vh;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 30px 80px #000}
+dialog::backdrop{background:rgba(4,4,10,.86);backdrop-filter:blur(8px)}
+iframe,.big{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000;object-fit:cover;display:block}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-block:10px}
+.empty{color:var(--muted);padding:16px 0;font-size:.9rem}
+footer{color:var(--muted);font-size:.73rem;border-top:1px solid var(--line);margin-top:54px;padding-block:22px}
+@media(max-width:860px){
+  header .wrap{flex-wrap:wrap;gap:10px}
+  .tools{width:100%}
+  .tools .field:first-child{flex:1}
+  input{width:100%}
+  header{backdrop-filter:none;background:rgba(7,7,13,.95)}
+  nav{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;border-radius:24px;background:rgba(18,18,28,.95);padding:7px;box-shadow:0 12px 36px #000}
+  nav a{flex:1;flex-direction:column;gap:2px;padding:7px 0;font-size:.68rem;border-radius:18px}
+  body{padding-bottom:96px}
+  .hero{min-height:440px;border-radius:22px}
+  .detail>img{margin-inline:auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
+  .episode{gap:10px}
+  .episode img,.episode .still{width:96px}
+  .episode p{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i><span>Smarterz <b>Movies</b></span></a>
+  <nav aria-label="Main"><a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a><a href="#/browse/movie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span>Movies</span></a><a href="#/browse/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4"/></svg><span>TV Shows</span></a><a href="#/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>My List</span></a></nav>
+  <div class="tools">
+    <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Search movies and shows" aria-label="Search"></label>
+    <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="region" aria-label="Country"></select></label>
+  </div>
+</div></header>
+<main class="wrap" id="app"></main>
+<dialog id="modal"></dialog>
+<footer class="wrap">This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by JustWatch.</footer>
+
+<script>
+/* ========= CONFIG ========= */
+const API_KEY = '374ed57246cdd0d51e7f9c7eb9e682f0';
+// Official TMDB first. Your proxy is the fallback for networks that block TMDB.
+const API_BASES = ['https://api.themoviedb.org/3', 'https://proxy-api-server-woz1.onrender.com/v1/tmdb/3'];
+const IMG = 'https://image.tmdb.org/t/p/';
+
+// Official services: [text found in the TMDB provider name, search page].
+// Unlisted services open TMDB's "where to watch" page instead.
+const SERVICE_LINKS = [
+  ['netflix', 'https://www.netflix.com/search?q='],
+  ['prime video', 'https://www.primevideo.com/search?phrase='],
+  ['apple tv', 'https://tv.apple.com/search?term='],
+  ['youtube', 'https://www.youtube.com/results?search_query='],
+  ['google play', 'https://play.google.com/store/search?c=movies&q='],
+  ['crunchyroll', 'https://www.crunchyroll.com/search?q=']
+];
+
+/* ========= HELPERS ========= */
+const $ = s => document.querySelector(s);
+const app = $('#app'), modal = $('#modal');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('smz_' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('smz_' + k, JSON.stringify(v)); } catch {} }
+};
+let region = store.get('region', 'IN');
+let baseIndex = 0;
+let view = 0; // ignores responses from pages you already left
+
+async function api(path, params = {}) {
+  const query = new URLSearchParams({ api_key: API_KEY, ...params });
+  for (let n = 0; n < API_BASES.length; n++) {
+    const i = (baseIndex + n) % API_BASES.length;
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), i ? 60000 : 6000);
+    try {
+      const r = await fetch(`${API_BASES[i]}${path}?${query}`, { signal: stop.signal });
+      if (r.ok) { baseIndex = i; return await r.json(); }
+    } catch {} finally { clearTimeout(timer); }
+  }
+  throw new Error('Could not reach TMDB. Check your connection and try again.');
+}
+
+const same = (a, b) => a.id === b.id && a.type === b.type;
+const slim = (d, type) => ({ id: d.id, type, title: d.title || d.name, poster: d.poster_path || null, year: (d.release_date || d.first_air_date || '').slice(0, 4), rating: d.vote_average || 0 });
+
+function addRecent(item) {
+  const old = store.get('recent', []).find(i => same(i, item));
+  const merged = { ...old, ...item };
+  store.set('recent', [merged, ...store.get('recent', []).filter(i => !same(i, item))].slice(0, 20));
+}
+
+/* ========= CARDS ========= */
+function card(item, removeFrom) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  const sub = item.episode ? `S${item.season} E${item.episode}` : [item.year, item.rating ? '⭐ ' + item.rating.toFixed(1) : ''].filter(Boolean).join(' · ');
+  el.innerHTML = `<a href="#/${item.type}/${item.id}">
+    ${item.poster ? `<img loading="lazy" src="${IMG}w342${item.poster}" alt="">` : '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></div>'}
+    <h4>${esc(item.title)}</h4><p>${esc(sub)}</p></a>
+    ${removeFrom ? '<button class="x" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}`;
+  if (removeFrom) el.querySelector('.x').onclick = () => {
+    store.set(removeFrom, store.get(removeFrom, []).filter(i => !same(i, item)));
+    route();
+  };
+  return el;
+}
+
+function section(title, items, { removeFrom, layout = 'row', clear } = {}) {
+  const s = document.createElement('section');
+  s.innerHTML = `<div class="head"><h2>${esc(title)}</h2>${clear ? '<button class="link">Clear all</button>' : ''}</div><div class="${layout}"></div>`;
+  items.forEach(i => s.lastElementChild.appendChild(card(i, removeFrom)));
+  if (clear) s.querySelector('.link').onclick = () => { if (confirm('Clear your history?')) { store.set(removeFrom, []); route(); } };
+  return s;
+}
+
+/* ========= HOME ========= */
+async function home(v) {
+  const recent = store.get('recent', []);
+  app.innerHTML = '<div id="hero"></div><div id="recent"></div><div id="feed"><p class="empty">Loading your feed…</p></div>';
+  if (recent.length) $('#recent').appendChild(section('Recently Viewed', recent, { removeFrom: 'recent', clear: true }));
+
+  const today = new Date().toISOString().slice(0, 10);
+  const place = countries[region];
+  const local = { watch_region: region, with_watch_monetization_types: 'flatrate|free|ads|rent|buy', sort_by: 'popularity.desc' };
+  const feeds = [
+    [`Movies streaming in ${place}`, '/discover/movie', 'movie', local],
+    [`Shows streaming in ${place}`, '/discover/tv', 'tv', local],
+    [`In theatres in ${place}`, '/movie/now_playing', 'movie', { region }],
+    [`Made in ${place}`, '/discover/movie', 'movie', { with_origin_country: region, sort_by: 'popularity.desc', 'primary_release_date.lte': today }],
+    ['Trending worldwide', '/trending/all/week'],
+    ['Top rated movies', '/movie/top_rated', 'movie'],
+    ['Top rated shows', '/tv/top_rated', 'tv']
+  ];
+  const results = await Promise.allSettled(feeds.map(f => api(f[1], f[3])));
+  if (v !== view) return;
+  const feed = $('#feed');
+  feed.innerHTML = '';
+
+  const top = results[0].value?.results.find(i => i.backdrop_path);
+  if (top) $('#hero').innerHTML = `<div class="hero" style="background-image:url('${IMG}w1280${top.backdrop_path}')"><div>
+    <span class="tag">Popular in ${place}</span><h1>${esc(top.title || top.name)}</h1><p class="clamp">${esc(top.overview)}</p>
+    <div class="btns"><a class="btn red" href="#/movie/${top.id}">View details</a></div></div></div>`;
+
+  results.forEach((r, n) => {
+    if (r.status !== 'fulfilled') return;
+    const items = r.value.results.filter(i => i.media_type !== 'person').map(i => slim(i, i.media_type || feeds[n][2]));
+    if (items.length) feed.appendChild(section(feeds[n][0], items));
+  });
+  if (!feed.children.length) feed.innerHTML = '<p class="empty">Could not load the feed. Check your connection.</p>';
+}
+
+/* ========= BROWSE / SEARCH ========= */
+function pager(page, total, go) {
+  const p = document.createElement('div');
+  p.className = 'btns';
+  p.style.justifyContent = 'center';
+  p.innerHTML = `<button class="btn" ${page <= 1 ? 'disabled' : ''}>◀ Prev</button><span class="chip">${page} / ${total}</span><button class="btn" ${page >= total ? 'disabled' : ''}>Next ▶</button>`;
+  const [prev, next] = p.querySelectorAll('button');
+  prev.onclick = () => go(page - 1);
+  next.onclick = () => go(page + 1);
+  return p;
+}
+
+async function browse(v, type, genre = '', page = 1) {
+  const [genres, data] = await Promise.all([
+    api(`/genre/${type}/list`),
+    api(`/discover/${type}`, { page, sort_by: 'popularity.desc', watch_region: region, with_watch_monetization_types: 'flatrate|free|ads|rent|buy', ...(genre && { with_genres: genre }) })
+  ]);
+  if (v !== view) return;
+  app.innerHTML = `<div class="head"><h2>${type === 'tv' ? 'TV Shows' : 'Movies'}</h2></div><div class="chips">${
+    [{ id: '', name: 'All' }, ...genres.genres].map(g => `<a class="chip ${String(g.id) === genre ? 'on' : ''}" href="#/browse/${type}/${g.id}">${esc(g.name)}</a>`).join('')}</div>`;
+  app.appendChild(section(`Popular in ${countries[region]}`, data.results.map(i => slim(i, type)), { layout: 'grid' }));
+  app.appendChild(pager(page, Math.min(data.total_pages, 500), p => { const n = ++view; browse(n, type, genre, p).catch(fail); scrollTo(0, 0); }));
+}
+
+async function search(v, q, page = 1) {
+  const data = await api('/search/multi', { query: q, page });
+  if (v !== view) return;
+  const items = data.results.filter(i => i.media_type === 'movie' || i.media_type === 'tv').map(i => slim(i, i.media_type));
+  app.innerHTML = '';
+  app.appendChild(section(`Results for “${q}”`, items, { layout: 'grid' }));
+  if (!items.length) app.insertAdjacentHTML('beforeend', '<p class="empty">No movies or shows on this page.</p>');
+  if (data.total_pages > 1) app.appendChild(pager(page, Math.min(data.total_pages, 500), p => { search(++view, q, p).catch(fail); scrollTo(0, 0); }));
+}
+
+/* ========= DETAILS ========= */
+async function details(v, type, id) {
+  const d = await api(`/${type}/${id}`, { append_to_response: 'videos,credits,recommendations,watch/providers' });
+  if (v !== view) return;
+  const item = slim(d, type);
+  addRecent(item);
+
+  const vids = (d.videos?.results || []).filter(x => x.site === 'YouTube' && ['Trailer', 'Teaser', 'Clip'].includes(x.type))
+    .sort((a, b) => (b.type === 'Trailer') - (a.type === 'Trailer')).slice(0, 8);
+  const runtime = type === 'movie' ? d.runtime && `${Math.floor(d.runtime / 60)}h ${d.runtime % 60}m` : `${d.number_of_seasons} season(s)`;
+  const saved = () => store.get('list', []).some(i => same(i, item));
+
+  app.innerHTML = `<div class="detail">
+    ${d.poster_path ? `<img src="${IMG}w500${d.poster_path}" alt="">` : ''}
+    <div><h1>${esc(item.title)}</h1>
+      <div class="chips">${[item.year, runtime, '⭐ ' + item.rating.toFixed(1), ...(d.genres || []).map(g => g.name)].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      <p>${esc(d.overview)}</p>
+      <div class="btns">
+        <button class="btn red" id="trailer" ${vids.length ? '' : 'disabled'}>▶ Play trailer</button>
+        <button class="btn" id="save"></button>
+        <button class="btn" id="share">🔗 Share</button>
+      </div>
+      <div class="head"><h2>Where to watch in ${esc(countries[region])}</h2></div>
+      <div class="chips" id="providers"></div>
+      <p class="empty">${d.credits?.cast?.length ? 'Cast: ' + esc(d.credits.cast.slice(0, 8).map(c => c.name).join(', ')) : ''}</p>
+    </div></div><div id="episodes"></div><div id="more"></div>`;
+
+  const saveBtn = $('#save');
+  const label = () => saveBtn.textContent = saved() ? '✓ In My List' : '＋ My List';
+  label();
+  saveBtn.onclick = () => {
+    const rest = store.get('list', []).filter(i => !same(i, item));
+    store.set('list', saved() ? rest : [item, ...rest]);
+    label();
+  };
+  const share = $('#share');
+  let reset;
+  share.onclick = async () => {
+    const url = location.href;
+    try { await navigator.clipboard.writeText(url); share.textContent = '✓ Link copied'; }
+    catch { prompt('Copy this link', url); return; }
+    clearTimeout(reset);
+    reset = setTimeout(() => share.textContent = '🔗 Share', 2000);
+  };
+  $('#trailer').onclick = () => playTrailer(vids, 0);
+
+  providers(d['watch/providers']?.results?.[region], item.title);
+  if (type === 'tv') episodes(v, d, item);
+
+  const rec = (d.recommendations?.results || []).map(i => slim(i, i.media_type || type));
+  if (rec.length) $('#more').appendChild(section('You may also like', rec));
+}
+
+/* Official services. The starred one is remembered and shown first. */
+function providers(info, title) {
+  const box = $('#providers');
+  const all = new Map();
+  [['flatrate', 'Subscription'], ['free', 'Free'], ['ads', 'Free with ads'], ['rent', 'Rent'], ['buy', 'Buy']].forEach(([key, name]) =>
+    (info?.[key] || []).forEach(p => { if (!all.has(p.provider_id)) all.set(p.provider_id, { ...p, kind: name }); }));
+  if (!all.size) { box.innerHTML = '<span class="empty">Not listed on any service in this country yet.</span>'; return; }
+  const fav = store.get('service', null);
+  box.innerHTML = '';
+  [...all.values()].sort((a, b) => (b.provider_id === fav) - (a.provider_id === fav)).forEach(p => {
+    const match = SERVICE_LINKS.find(([name]) => p.provider_name.toLowerCase().includes(name));
+    const url = match ? match[1] + encodeURIComponent(title) : info.link;
+    const el = document.createElement('div');
+    el.className = 'provider' + (p.provider_id === fav ? ' on' : '');
+    el.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:flex;gap:8px;align-items:center">
+      <img src="${IMG}w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}<small>${p.kind}</small></span></a>
+      <button class="star" title="Set as preferred">${p.provider_id === fav ? '★' : '☆'}</button>`;
+    el.querySelector('.star').onclick = () => { store.set('service', p.provider_id === fav ? null : p.provider_id); providers(info, title); };
+    box.appendChild(el);
+  });
+}
+
+/* ========= EPISODES ========= */
+async function episodes(v, show, item) {
+  const seasons = (show.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0);
+  if (!seasons.length) return;
+  const last = store.get('recent', []).find(i => same(i, item));
+  const box = $('#episodes');
+  box.innerHTML = `<div class="head"><h2>Episodes</h2><select aria-label="Season">${seasons.map(s => `<option value="${s.season_number}">${esc(s.name)}</option>`).join('')}</select></div><div></div>`;
+  const select = box.querySelector('select'), list = box.lastElementChild;
+  const cache = {};
+  const load = async n => cache[n] ||= (await api(`/tv/${show.id}/season/${n}`)).episodes;
+
+  async function draw() {
+    const n = +select.value;
+    list.innerHTML = '<p class="empty">Loading episodes…</p>';
+    try {
+      const eps = await load(n);
+      if (v !== view || n !== +select.value) return;
+      const now = store.get('recent', []).find(i => same(i, item));
+      list.innerHTML = '';
+      eps.forEach((e, i) => {
+        const b = document.createElement('button');
+        b.className = 'episode' + (now?.season === n && now?.episode === e.episode_number ? ' on' : '');
+        b.innerHTML = `${e.still_path ? `<img loading="lazy" src="${IMG}w300${e.still_path}" alt="">` : '<div class="still"></div>'}
+          <div><h4>${e.episode_number}. ${esc(e.name)}</h4><p>${esc((e.overview || '').slice(0, 150))}</p></div>`;
+        b.onclick = () => openEpisode(n, i);
+        list.appendChild(b);
+      });
+    } catch (err) { list.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
+  }
+
+  async function openEpisode(n, i) {
+    try {
+      const eps = await load(n), e = eps[i];
+      if (v !== view || !e) return;
+      addRecent({ ...item, season: n, episode: e.episode_number });
+      const s = seasons.findIndex(x => x.season_number === n);
+      const hasPrev = i > 0 || s > 0, hasNext = i < eps.length - 1 || s < seasons.length - 1;
+      show_(`<div class="bar"><h2>S${n} E${e.episode_number} · ${esc(e.name)}</h2><button class="btn" data-close>✕</button></div>
+        ${e.still_path ? `<img class="big" src="${IMG}w1280${e.still_path}" alt="">` : ''}
+        <p>${esc(e.overview || 'No description yet.')}</p>
+        <div class="bar"><button class="btn" id="prev" ${hasPrev ? '' : 'disabled'}>◀ Previous episode</button>
+        <button class="btn red" id="where">Where to watch</button>
+        <button class="btn" id="next" ${hasNext ? '' : 'disabled'}>Next episode ▶</button></div>`);
+      $('#prev').onclick = async () => {
+        if (i > 0) return openEpisode(n, i - 1);
+        const p = seasons[s - 1].season_number;
+        openEpisode(p, (await load(p)).length - 1);
+      };
+      $('#next').onclick = () => i < eps.length - 1 ? openEpisode(n, i + 1) : openEpisode(seasons[s + 1].season_number, 0);
+      $('#where').onclick = () => { modal.close(); $('#providers').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      select.value = n;
+      draw();
+    } catch (err) { alert(err.message); }
+  }
+
+  if (last?.season) select.value = last.season;
+  select.onchange = draw;
+  draw();
+}
+
+/* ========= MODAL ========= */
+function show_(html) {
+  modal.innerHTML = html;
+  modal.querySelector('[data-close]').onclick = () => modal.close();
+  if (!modal.open) modal.showModal();
+}
+function playTrailer(vids, i) {
+  const key = encodeURIComponent(vids[i].key);
+  show_(`<div class="bar"><h2>${esc(vids[i].name)}</h2><button class="btn" data-close>✕</button></div>
+    ${location.protocol.startsWith('http')
+      ? `<iframe src="https://www.youtube.com/embed/${key}?autoplay=1&playsinline=1&origin=${encodeURIComponent(location.origin)}" title="Trailer" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : `<img class="big" src="https://i.ytimg.com/vi/${key}/hqdefault.jpg" alt=""><p class="empty">YouTube blocks in-page playback when this file is opened directly. It plays here once the site is hosted.</p>`}
+    <div class="bar"><a class="btn red" href="https://www.youtube.com/watch?v=${key}" target="_blank" rel="noopener">Open on YouTube</a></div>
+    <div class="bar"><button class="btn" id="prev" ${i ? '' : 'disabled'}>◀ Previous video</button><span class="chip">${i + 1} / ${vids.length}</span>
+    <button class="btn" id="next" ${i < vids.length - 1 ? '' : 'disabled'}>Next video ▶</button></div>`);
+  $('#prev').onclick = () => playTrailer(vids, i - 1);
+  $('#next').onclick = () => playTrailer(vids, i + 1);
+}
+modal.onclose = () => modal.innerHTML = ''; // stops playback
+
+/* ========= ROUTER ========= */
+function fail(err) { app.innerHTML = `<p class="empty">${esc(err.message)}</p><button class="btn" onclick="route()">Retry</button>`; }
+
+function route() {
+  const v = ++view;
+  if (modal.open) modal.close();
+  const [page = '', a, b] = location.hash.slice(2).split('/');
+  document.querySelectorAll('nav a').forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#/' + [page, page === 'browse' ? a : ''].filter(Boolean).join('/')));
+  if (page !== 'search') $('#search').value = '';
+  let job;
+  if (page === 'movie' || page === 'tv') { app.innerHTML = '<p class="empty">Loading…</p>'; job = details(v, page, +a); }
+  else if (page === 'browse') job = browse(v, a === 'tv' ? 'tv' : 'movie', b || '');
+  else if (page === 'search') { const q = decodeURIComponent(a || ''); $('#search').value = q; job = search(v, q); }
+  else if (page === 'list') {
+    const list = store.get('list', []);
+    app.innerHTML = '';
+    app.appendChild(section('My List', list, { removeFrom: 'list', layout: 'grid' }));
+    if (!list.length) app.insertAdjacentHTML('beforeend', '<p class="empty">Nothing saved yet.</p>');
+  } else job = home(v);
+  job?.catch(err => { if (v === view) fail(err); });
+}
+
+let typing;
+$('#search').oninput = e => {
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    const q = e.target.value.trim();
+    const target = q ? '#/search/' + encodeURIComponent(q) : '#/';
+    if (location.hash.startsWith('#/search/')) { history.replaceState(null, '', target); route(); }
+    else if (q) location.hash = target;
+  }, 450);
+};
+
+const countries = { IN: 'India', US: 'USA', GB: 'UK', CA: 'Canada', AU: 'Australia', AE: 'UAE' };
+$('#region').innerHTML = Object.entries(countries).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#region').value = region;
+$('#region').onchange = e => { region = e.target.value; store.set('region', region); route(); };
+
+addEventListener('hashchange', () => { scrollTo(0, 0); route(); });
+route();
+</script>
+</body>
+</html>
