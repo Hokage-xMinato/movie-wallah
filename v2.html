@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Smarterz Movies</title>
+<link rel="icon" type="image/png" href="/cinestream.png">
+<link rel="apple-touch-icon" href="/cinestream.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07070d;--card:#12121c;--line:rgba(255,255,255,.09);--a:#8b5cf6;--b:#ec4899;--grad:linear-gradient(135deg,#7c3aed,#db2777);--text:#f4f4f8;--muted:#9d9db2}
@@ -14,7 +16,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+:where(a,button):focus-visible{outline:2px solid var(--a);outline-offset:2px}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .wrap{max-width:1440px;margin:auto;padding-inline:clamp(16px,3.5vw,44px)}
 header{position:sticky;top:0;z-index:20;background:rgba(7,7,13,.68);backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid var(--line)}
@@ -29,7 +31,9 @@ nav a:hover{color:#fff}
 nav a.on{background:var(--grad);color:#fff}
 .tools{margin-left:auto;display:flex;gap:10px;min-width:0}
 .field{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:0 12px;color:var(--muted);min-width:0;transition:.2s}
-.field:focus-within{border-color:var(--a);box-shadow:0 0 0 4px rgba(139,92,246,.18)}
+.field:focus-within{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
+input:focus,select:focus{outline:none}
+input::-webkit-search-cancel-button{display:none}
 input,select{background:none;border:0;outline:none;padding:9px 0;font-size:.86rem;color:var(--text);min-width:0}
 input{width:220px}
 select{cursor:pointer}
@@ -52,7 +56,7 @@ h2{font-size:1.18rem;letter-spacing:-.4px;font-weight:700}
 .ph{display:grid;place-items:center;color:var(--muted)}
 .card h4{font-size:.85rem;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card p{font-size:.73rem;color:var(--muted)}
-.x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,13,.75);backdrop-filter:blur(8px);display:grid;place-items:center}
+.x{z-index:1;position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,13,.8);display:grid;place-items:center}
 .x svg{width:15px;height:15px}
 .x:hover{background:var(--grad)}
 .hero{position:relative;min-height:min(64vh,540px);border-radius:28px;overflow:hidden;margin-top:22px;display:flex;align-items:flex-end;background:var(--card) center 20%/cover;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
@@ -104,14 +108,45 @@ footer{color:var(--muted);font-size:.73rem;border-top:1px solid var(--line);marg
   .episode img,.episode .still{width:96px}
   .episode p{display:none}
 }
+.logo i{position:relative;overflow:hidden}
+.logo i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.logo i.has{background:none;box-shadow:none}
+.logo i.has img{opacity:1}
+.logo i.has svg{display:none}
+.sk,main img:not(.done),dialog img:not(.done),iframe{background:linear-gradient(100deg,#14141f 35%,#27273a 50%,#14141f 65%) 0 0/300% 100%;animation:shine 1.3s linear infinite}
+main img.done,dialog img.done{animation:fade .45s ease}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+.sk{display:block;border-radius:12px}
+.sk.poster{aspect-ratio:2/3;border-radius:18px}
+.sk.line{height:12px;margin-top:10px;width:80%}
+.sk.short{width:45%}
+.sk.title{height:22px;width:220px;margin:34px 0 14px}
+.sk.banner{min-height:min(64vh,540px);border-radius:28px;margin-top:22px}
+.sk.row-sk{height:100px;border-radius:18px;margin-bottom:10px}
+.hero>.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero::after{z-index:0}
+.detail>img{aspect-ratio:2/3;object-fit:cover}
+.detail>.sk{width:min(270px,55vw);align-self:flex-start;flex:none;min-width:0}
+section,.detail,.hero,.chips{animation:rise .5s ease both}
+.card{animation:rise .45s ease both}
+.card:nth-child(2){animation-delay:.04s}.card:nth-child(3){animation-delay:.08s}.card:nth-child(4){animation-delay:.12s}.card:nth-child(5){animation-delay:.16s}.card:nth-child(n+6){animation-delay:.2s}
+section{content-visibility:auto;contain-intrinsic-size:auto 340px}
+dialog[open]{animation:pop .25s ease}
+.btn:active:not(:disabled),nav a:active{transform:scale(.96)}
+@media(max-width:860px){.sk.banner{min-height:440px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sk.big{aspect-ratio:16/9;width:100%}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="#/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i><span>Smarterz <b>Movies</b></span></a>
+  <a class="logo" href="#/"><i><img src="/cinestream.png" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i><span>Smarterz <b>Movies</b></span></a>
   <nav aria-label="Main"><a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a><a href="#/browse/movie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span>Movies</span></a><a href="#/browse/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4"/></svg><span>TV Shows</span></a><a href="#/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>My List</span></a></nav>
   <div class="tools">
-    <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Search movies and shows" aria-label="Search"></label>
+    <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="text" name="smz-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search movies and shows" aria-label="Search"></label>
     <label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="region" aria-label="Country"></select></label>
   </div>
 </div></header>
@@ -172,13 +207,21 @@ function addRecent(item) {
   store.set('recent', [merged, ...store.get('recent', []).filter(i => !same(i, item))].slice(0, 20));
 }
 
+/* ========= LOADING PLACEHOLDERS ========= */
+['load', 'error'].forEach(type => document.addEventListener(type, e => { if (e.target.tagName === 'IMG') e.target.classList.add('done'); }, true));
+const times = (n, html) => html.repeat(n);
+const skCard = '<div class="card"><div class="sk poster"></div><div class="sk line"></div><div class="sk line short"></div></div>';
+const skRows = n => times(n, `<div class="sk title"></div><div class="row">${times(9, skCard)}</div>`);
+const skGrid = () => `<div class="sk title"></div><div class="grid">${times(18, skCard)}</div>`;
+const skDetail = () => `<div class="detail"><div class="sk poster"></div><div><div class="sk title"></div>${times(5, '<div class="sk line"></div>')}<div class="sk line short"></div></div></div>${skRows(1)}`;
+
 /* ========= CARDS ========= */
 function card(item, removeFrom) {
   const el = document.createElement('div');
   el.className = 'card';
   const sub = item.episode ? `S${item.season} E${item.episode}` : [item.year, item.rating ? '⭐ ' + item.rating.toFixed(1) : ''].filter(Boolean).join(' · ');
   el.innerHTML = `<a href="#/${item.type}/${item.id}">
-    ${item.poster ? `<img loading="lazy" src="${IMG}w342${item.poster}" alt="">` : '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></div>'}
+    ${item.poster ? `<img loading="lazy" decoding="async" src="${IMG}w342${item.poster}" alt="">` : '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></div>'}
     <h4>${esc(item.title)}</h4><p>${esc(sub)}</p></a>
     ${removeFrom ? '<button class="x" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}`;
   if (removeFrom) el.querySelector('.x').onclick = () => {
@@ -199,7 +242,7 @@ function section(title, items, { removeFrom, layout = 'row', clear } = {}) {
 /* ========= HOME ========= */
 async function home(v) {
   const recent = store.get('recent', []);
-  app.innerHTML = '<div id="hero"></div><div id="recent"></div><div id="feed"><p class="empty">Loading your feed…</p></div>';
+  app.innerHTML = `<div id="hero"><div class="sk banner"></div></div><div id="recent"></div><div id="feed">${skRows(3)}</div>`;
   if (recent.length) $('#recent').appendChild(section('Recently Viewed', recent, { removeFrom: 'recent', clear: true }));
 
   const today = new Date().toISOString().slice(0, 10);
@@ -218,9 +261,10 @@ async function home(v) {
   if (v !== view) return;
   const feed = $('#feed');
   feed.innerHTML = '';
+  $('#hero').innerHTML = '';
 
   const top = results[0].value?.results.find(i => i.backdrop_path);
-  if (top) $('#hero').innerHTML = `<div class="hero" style="background-image:url('${IMG}w1280${top.backdrop_path}')"><div>
+  if (top) $('#hero').innerHTML = `<div class="hero"><img class="backdrop" decoding="async" src="${IMG}w1280${top.backdrop_path}" alt=""><div>
     <span class="tag">Popular in ${place}</span><h1>${esc(top.title || top.name)}</h1><p class="clamp">${esc(top.overview)}</p>
     <div class="btns"><a class="btn red" href="#/movie/${top.id}">View details</a></div></div></div>`;
 
@@ -245,6 +289,7 @@ function pager(page, total, go) {
 }
 
 async function browse(v, type, genre = '', page = 1) {
+  app.innerHTML = skGrid();
   const [genres, data] = await Promise.all([
     api(`/genre/${type}/list`),
     api(`/discover/${type}`, { page, sort_by: 'popularity.desc', watch_region: region, with_watch_monetization_types: 'flatrate|free|ads|rent|buy', ...(genre && { with_genres: genre }) })
@@ -257,6 +302,7 @@ async function browse(v, type, genre = '', page = 1) {
 }
 
 async function search(v, q, page = 1) {
+  app.innerHTML = skGrid();
   const data = await api('/search/multi', { query: q, page });
   if (v !== view) return;
   const items = data.results.filter(i => i.media_type === 'movie' || i.media_type === 'tv').map(i => slim(i, i.media_type));
@@ -334,7 +380,7 @@ function providers(info, title) {
     const el = document.createElement('div');
     el.className = 'provider' + (p.provider_id === fav ? ' on' : '');
     el.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:flex;gap:8px;align-items:center">
-      <img src="${IMG}w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}<small>${p.kind}</small></span></a>
+      <img loading="lazy" decoding="async" src="${IMG}w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}<small>${p.kind}</small></span></a>
       <button class="star" title="Set as preferred">${p.provider_id === fav ? '★' : '☆'}</button>`;
     el.querySelector('.star').onclick = () => { store.set('service', p.provider_id === fav ? null : p.provider_id); providers(info, title); };
     box.appendChild(el);
@@ -354,7 +400,7 @@ async function episodes(v, show, item) {
 
   async function draw() {
     const n = +select.value;
-    list.innerHTML = '<p class="empty">Loading episodes…</p>';
+    list.innerHTML = times(4, '<div class="sk row-sk"></div>');
     try {
       const eps = await load(n);
       if (v !== view || n !== +select.value) return;
@@ -363,7 +409,7 @@ async function episodes(v, show, item) {
       eps.forEach((e, i) => {
         const b = document.createElement('button');
         b.className = 'episode' + (now?.season === n && now?.episode === e.episode_number ? ' on' : '');
-        b.innerHTML = `${e.still_path ? `<img loading="lazy" src="${IMG}w300${e.still_path}" alt="">` : '<div class="still"></div>'}
+        b.innerHTML = `${e.still_path ? `<img loading="lazy" decoding="async" src="${IMG}w300${e.still_path}" alt="">` : '<div class="still"></div>'}
           <div><h4>${e.episode_number}. ${esc(e.name)}</h4><p>${esc((e.overview || '').slice(0, 150))}</p></div>`;
         b.onclick = () => openEpisode(n, i);
         list.appendChild(b);
@@ -373,8 +419,10 @@ async function episodes(v, show, item) {
 
   async function openEpisode(n, i) {
     try {
+      const waiting = !cache[n] && modal.open;
+      if (waiting) show_('<div class="bar"><h2>Loading episode</h2><button class="btn" data-close>✕</button></div><div class="sk big"></div><div class="sk line"></div><div class="sk line short"></div>');
       const eps = await load(n), e = eps[i];
-      if (v !== view || !e) return;
+      if (v !== view || !e || (waiting && !modal.open)) return;
       addRecent({ ...item, season: n, episode: e.episode_number });
       const s = seasons.findIndex(x => x.season_number === n);
       const hasPrev = i > 0 || s > 0, hasNext = i < eps.length - 1 || s < seasons.length - 1;
@@ -431,7 +479,7 @@ function route() {
   document.querySelectorAll('nav a').forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#/' + [page, page === 'browse' ? a : ''].filter(Boolean).join('/')));
   if (page !== 'search') $('#search').value = '';
   let job;
-  if (page === 'movie' || page === 'tv') { app.innerHTML = '<p class="empty">Loading…</p>'; job = details(v, page, +a); }
+  if (page === 'movie' || page === 'tv') { app.innerHTML = skDetail(); job = details(v, page, +a); }
   else if (page === 'browse') job = browse(v, a === 'tv' ? 'tv' : 'movie', b || '');
   else if (page === 'search') { const q = decodeURIComponent(a || ''); $('#search').value = q; job = search(v, q); }
   else if (page === 'list') {
