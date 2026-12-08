@@ -169,7 +169,7 @@ dialog[open]{animation:pop .25s ease}
 .p-title h2,.p-title p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-title p{font-size:.76rem;color:var(--muted)}
 .icon-btn{width:40px;height:40px;padding:0;flex-shrink:0}
-.p-tip{position:absolute;z-index:42;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#14141f;border:1px solid rgba(239,68,68,.55);border-radius:18px;padding:14px 16px;font-size:.84rem;box-shadow:0 20px 50px #000;animation:pop .18s ease}
+.p-tip{position:absolute;z-index:42;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#14141f;border:1px solid rgba(251,191,36,.55);border-radius:18px;padding:14px 16px;font-size:.84rem;box-shadow:0 20px 50px #000;animation:pop .18s ease}
 .p-stage{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
 .p-stage iframe{height:100%;aspect-ratio:auto;border-radius:0}
 .p-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -182,8 +182,10 @@ dialog[open]{animation:pop .25s ease}
 .p-box.fill{animation:none}
 .p-box.fill .p-stage{position:fixed;inset:0;z-index:1;height:auto;aspect-ratio:auto;border-radius:0}
 .p-box.fill .p-exit-fill{display:inline-flex}
-.icon-btn.warn,.icon-btn.warn:hover:not(:disabled){color: #fcd34d;background: rgba(251, 191, 36, 0.12);border-color: rgba(251, 191, 36, 0.35);}
-.p-tip strong{display:flex;align-items:center;gap:8px;color:#f87171;margin-bottom:6px}
+.icon-btn.warn,.icon-btn.warn:hover:not(:disabled){color:#fbbf24;background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45)}
+.warn span{display:none}
+@media(min-width:861px){.icon-btn.warn{width:auto;padding:0 14px}.warn span{display:inline}}
+.p-tip strong{display:flex;align-items:center;gap:8px;color:#fbbf24;margin-bottom:6px}
 @media(min-width:861px){.p-bar .menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto;width:280px;max-height:min(46vh,320px);overflow-y:auto}}
 @media(max-width:860px){
   .p-box{width:96vw}
@@ -224,7 +226,7 @@ dialog[open]{animation:pop .25s ease}
   <div class="p-box">
     <div class="p-top">
       <div class="p-title"><h2></h2><p></p></div>
-      <button type="button" class="btn icon-btn warn" data-info aria-label="Notice about ads" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v5M12 17.5v.01"/></svg></button>
+      <button type="button" class="btn icon-btn warn" data-info aria-label="Notice about ads" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v5M12 17.5v.01"/></svg><span>Notice</span></button>
       <button type="button" class="btn icon-btn" data-full aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button type="button" class="btn icon-btn" data-exit aria-label="Close player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
@@ -784,7 +786,7 @@ function route() {
   let job;
   if (page === 'movie' || page === 'tv') { app.innerHTML = skDetail(); job = details(v, page, +a); }
   else if (page === 'browse') job = browse(v, a === 'tv' ? 'tv' : 'movie', b || '');
-  else if (page === 'search') { const q = decodeURIComponent(a || ''); $('#search').value = q; job = search(v, q); }
+  else if (page === 'search') { const q = decodeURIComponent(a || ''); if ($('#search').value.trim() !== q) $('#search').value = q; job = search(v, q); }
   else if (page === 'list') {
     const list = store.get('list', []);
     app.innerHTML = '';
@@ -800,6 +802,7 @@ $('#search').oninput = e => {
   typing = setTimeout(() => {
     const q = e.target.value.trim();
     const target = q ? '#/search/' + encodeURIComponent(q) : '#/';
+    if (target === location.hash) return; // only spaces changed
     if (location.hash.startsWith('#/search/')) { history.replaceState(null, '', target); route(); }
     else if (q) location.hash = target;
   }, 450);
