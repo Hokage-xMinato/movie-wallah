@@ -169,7 +169,7 @@ dialog[open]{animation:pop .25s ease}
 .p-title h2,.p-title p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-title p{font-size:.76rem;color:var(--muted)}
 .icon-btn{width:40px;height:40px;padding:0;flex-shrink:0}
-.p-tip{position:absolute;z-index:42;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#14141f;border:1px solid var(--a);border-radius:18px;padding:14px 16px;font-size:.84rem;box-shadow:0 20px 50px #000;animation:pop .18s ease}
+.p-tip{position:absolute;z-index:42;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#14141f;border:1px solid rgba(239,68,68,.55);border-radius:18px;padding:14px 16px;font-size:.84rem;box-shadow:0 20px 50px #000;animation:pop .18s ease}
 .p-stage{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
 .p-stage iframe{height:100%;aspect-ratio:auto;border-radius:0}
 .p-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -177,12 +177,16 @@ dialog[open]{animation:pop .25s ease}
 .p-bar .drop-btn span{max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .p-bar .menu button{gap:10px}
 .p-nav{display:flex;gap:8px;margin-left:auto;white-space:nowrap}
-.p-box.full{width:100%;height:100%;max-width:none;border:0;border-radius:0;animation:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.p-box.full .p-stage{flex:1;min-height:0;aspect-ratio:auto}
+.p-exit-fill{display:none;position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));background:rgba(7,7,13,.8)}
+/* Used only where the browser can't put an iframe in real full screen (iPhone) */
+.p-box.fill{animation:none}
+.p-box.fill .p-stage{position:fixed;inset:0;z-index:1;height:auto;aspect-ratio:auto;border-radius:0}
+.p-box.fill .p-exit-fill{display:inline-flex}
+.icon-btn.warn,.icon-btn.warn:hover:not(:disabled){color:#f87171;background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45)}
+.p-tip strong{display:flex;align-items:center;gap:8px;color:#f87171;margin-bottom:6px}
 @media(min-width:861px){.p-bar .menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto;width:280px;max-height:min(46vh,320px);overflow-y:auto}}
 @media(max-width:860px){
   .p-box{width:96vw}
-  .p-box.full{width:100%}
   .p-bar .drop{flex:1 1 40%;min-width:0}
   .p-bar .drop-btn{width:100%;justify-content:space-between}
   .p-nav{width:100%}
@@ -190,7 +194,7 @@ dialog[open]{animation:pop .25s ease}
 }
 @media(max-height:500px){
   .p-box{gap:6px;padding:8px;height:96vh}
-  .p-box:not(.full){width:94vw}
+  .p-box{width:94vw}
   .p-box .p-stage{flex:1;min-height:0;aspect-ratio:auto}
   .p-title p{display:none}
   .p-bar{flex-wrap:nowrap}
@@ -220,12 +224,13 @@ dialog[open]{animation:pop .25s ease}
   <div class="p-box">
     <div class="p-top">
       <div class="p-title"><h2></h2><p></p></div>
-      <button type="button" class="btn icon-btn" data-info aria-label="About ads" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-      <button type="button" class="btn icon-btn" data-full></button>
+      <button type="button" class="btn icon-btn warn" data-info aria-label="Notice about ads" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v5M12 17.5v.01"/></svg></button>
+      <button type="button" class="btn icon-btn" data-full aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button type="button" class="btn icon-btn" data-exit aria-label="Close player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="p-tip" role="note" hidden>If you don't want to see ads, you can use adblockers like uBlock Origin on laptop in Edge or Firefox, or on mobile use Brave browser or Firefox with adblockers.</div>
+    <div class="p-tip" role="note" hidden><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v5M12 17.5v.01"/></svg>Notice</strong>If you don't want to see ads, you can use adblockers like uBlock Origin on laptop in Edge or Firefox, or on mobile use Brave browser or Firefox with adblockers.</div>
     <div class="p-stage"></div>
+    <button type="button" class="btn icon-btn p-exit-fill" data-unfill aria-label="Exit full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <div class="p-bar">
       <div class="drop" data-pick="source"></div>
       <div class="drop" data-pick="season"></div>
@@ -666,7 +671,8 @@ function play() {
   // A new iframe each time, so switching episodes doesn't fill up the Back history
   const frame = document.createElement('iframe');
   frame.title = 'Player';
-  frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  // "*" keeps these working if the source redirects to another domain. No sandbox on purpose.
+  frame.allow = 'autoplay *; encrypted-media *; fullscreen *; picture-in-picture *';
   frame.allowFullscreen = true;
   frame.src = url;
   pStage.replaceChildren(frame);
@@ -701,21 +707,22 @@ function step(by) {
   if (s) playSeason(s.season_number, by < 0 ? 'last' : undefined);
 }
 
+// Full screen applies to the video iframe only
 function setFull(on) {
-  pBox.classList.toggle('full', on);
-  pEl('full').innerHTML = icon(on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
-  pEl('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
-  // The CSS class covers browsers (iPhone Safari) that have no real full screen
-  if (on) pBox.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-  else {
-    if (document.fullscreenElement === pBox) document.exitFullscreen().catch(() => {});
-    try { screen.orientation.unlock(); } catch {}
+  pBox.classList.remove('fill');
+  if (!on) {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    return;
   }
+  const frame = pStage.querySelector('iframe');
+  if (!frame) return;
+  const fill = () => pBox.classList.add('fill');
+  if (!frame.requestFullscreen) return fill();
+  frame.requestFullscreen().then(() => screen.orientation?.lock?.('landscape').catch(() => {}), fill);
 }
 
 function closePlayer(popHistory = true) {
   if (!now) return;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   setFull(false);
   closeMenus();
   showTip(false);
@@ -730,12 +737,13 @@ function closePlayer(popHistory = true) {
 }
 
 pEl('exit').onclick = () => closePlayer();
-pEl('full').onclick = () => setFull(!pBox.classList.contains('full'));
+pEl('full').onclick = () => setFull(true);
+pEl('unfill').onclick = () => setFull(false);
 pEl('prev').onclick = () => step(-1);
 pEl('next').onclick = () => step(1);
 pEl('info').onclick = () => { closeMenus(); showTip(pTip.hidden); };
 player.addEventListener('click', e => { if (!e.target.closest('[data-info],.p-tip')) showTip(false); });
-document.addEventListener('fullscreenchange', () => { if (now && !document.fullscreenElement) setFull(false); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) try { screen.orientation.unlock(); } catch {} });
 
 // Escape never closes the player, it only closes popups or leaves full screen
 document.addEventListener('keydown', e => {
