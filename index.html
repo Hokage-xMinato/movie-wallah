@@ -44,7 +44,6 @@ h2{font-size:1.18rem;letter-spacing:-.4px;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:center;margin:34px 0 14px;gap:12px}
 .head>h2{display:flex;align-items:center;gap:10px}
 .head>h2::before{content:"";width:4px;height:20px;border-radius:4px;background:var(--grad)}
-.head select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .link{background:none;border:0;color:var(--muted);font-size:.8rem;font-weight:600}
 .link:hover{color:var(--b)}
 .row{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
@@ -204,6 +203,8 @@ dialog[open]{animation:pop .25s ease}
   .p-nav{width:auto}
   .p-bar .btn{padding-block:0;height:42px}
 }
+.season-drop .drop-btn{display:flex;align-items:center;height:40px}
+@media(min-width:861px){.season-drop .menu{max-height:320px;overflow-y:auto}}
 </style>
 </head>
 <body>
@@ -241,7 +242,7 @@ dialog[open]{animation:pop .25s ease}
     </div>
   </div>
 </div>
-<footer class="wrap">This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by JustWatch.</footer>
+<footer class="wrap">This website just organizes and shares the already publicly available data and content on Internet via Public Apis and Embed Sources and does not host any of it.</footer>
 
 <script>
 /* ========= CONFIG ========= */
@@ -513,16 +514,34 @@ async function episodes(v, show, item) {
   if (!seasons.length) return;
   const last = store.get('recent', []).find(i => same(i, item));
   const box = $('#episodes');
-  box.innerHTML = `<div class="head"><h2>Episodes</h2><select aria-label="Season">${seasons.map(s => `<option value="${s.season_number}">${esc(s.name)}</option>`).join('')}</select></div><div></div>`;
-  const select = box.querySelector('select'), list = box.lastElementChild;
+  box.innerHTML = `<div class="head"><h2>Episodes</h2><div class="drop season-drop"></div></div><div></div>`;
+  const picker = box.querySelector('.season-drop'), list = box.lastElementChild;
+  let current;
+  function setSeason(n) {
+    current = seasons.some(s => s.season_number === n) ? n : seasons[0].season_number;
+    dropdown(picker, 'Season', seasons.map(s => ({ value: s.season_number, label: s.name })), current, v => {
+      setSeason(v);
+      draw();
+      picker.querySelector('.drop-btn').focus({ preventScroll: true });
+    });
+  }
+  picker.onkeydown = e => {
+    if (e.key === 'Escape') { closeMenus(); picker.querySelector('.drop-btn').focus(); }
+    if (picker.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const options = [...picker.querySelectorAll('.menu button')];
+      const i = options.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+      options[(i + options.length) % options.length].focus();
+    }
+  };
   const load = n => loadSeason(show.id, n);
 
   async function draw() {
-    const n = +select.value;
+    const n = current;
     list.innerHTML = times(4, '<div class="sk row-sk"></div>');
     try {
       const eps = await load(n);
-      if (v !== view || n !== +select.value) return;
+      if (v !== view || n !== current) return;
       const now = store.get('recent', []).find(i => same(i, item));
       list.innerHTML = '';
       eps.forEach((e, i) => {
@@ -558,17 +577,16 @@ async function episodes(v, show, item) {
       };
       $('#next').onclick = () => i < eps.length - 1 ? openEpisode(n, i + 1) : openEpisode(seasons[s + 1].season_number, 0);
       $('#where').onclick = () => { modal.close(); $('#providers').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-      select.value = n;
+      setSeason(n);
       draw();
     } catch (err) { alert(err.message); }
   }
 
-  if (last?.season) select.value = last.season;
-  select.onchange = draw;
+  setSeason(last?.season);
   // Lets the player update this list after you close it
   box.sync = () => {
     const now = store.get('recent', []).find(i => same(i, item));
-    if (now?.season) select.value = now.season;
+    if (now?.season) setSeason(now.season);
     draw();
   };
   draw();
@@ -602,8 +620,9 @@ const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><
 let now = null; // what is playing
 
 function closeMenus() {
-  player.querySelectorAll('.drop.open').forEach(d => { d.classList.remove('open'); d.querySelector('.drop-btn').setAttribute('aria-expanded', false); });
+  document.querySelectorAll('.drop.open').forEach(d => { d.classList.remove('open'); d.querySelector('.drop-btn').setAttribute('aria-expanded', false); });
 }
+document.addEventListener('click', e => { if (!e.target.closest('.drop')) closeMenus(); });
 function showTip(open) { pTip.hidden = !open; pEl('info').setAttribute('aria-expanded', open); }
 
 // Same look as the country dropdown
